@@ -3,7 +3,7 @@
   "description": "Modernized scraper for s.to and aniworld.to with separate site support",
   "version": "2.0.0",
   "scripts": {
-    "webviewer": "http-server -p 8080 data -o",
+    "webviewer": "http-server -p 8080 data",
     "scrape:sto": "npx ts-node src/scrapers/scraper-sto.ts",
     "scrape:aniworld": "npx ts-node src/scrapers/scraper-aniworld.ts",
     "scrape:sto:limit": "npx ts-node src/scrapers/scraper-sto.ts 5",
