@@ -4,8 +4,8 @@ import { ScraperUtils } from "./scraper-utils";
 
 const STO_CONFIG = {
   website: "s.to",
-  loginUrl: "https://s.to/login",
-  searchUrl: "https://s.to/account/watch-history",
+  loginUrl: "https://serienstream.to/login",
+  searchUrl: "https://serienstream.to/account/watch-history",
   selectors: {
     card: ".card",
     title: "h2 a",
