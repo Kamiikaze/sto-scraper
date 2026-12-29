@@ -5,7 +5,7 @@ A modernized web scraper for **s.to** and **aniworld.to** that extracts your vie
 ## ✨ What's New in v2
 
 - **🔄 Split Scrapers**: Separate commands and settings for s.to and aniworld.to
-- **📱 Standalone Viewer**: Self-contained HTML file with Vue 3 + Vuetify 3
+- **📱 Standalone Viewer**: Single HTML file without any framework or CDN downloads
 - **🌙 Dark Mode**: Beautiful dark theme by default (toggleable)
 - **📊 Better Data**: Metadata included (scrape date, site, stats)
 - **🎯 TypeScript**: Fully typed codebase with proper structure
@@ -65,6 +65,8 @@ Results are saved to `data/` as JSON files.
 
 Simply **run `npm run webviewer` and open http://localhost:8080 in your browser**.
 
+To open it on your phone, use the "Network" address that the command prints (both devices must be in the same network).
+
 ---
 
 ## 📁 Project Structure
@@ -79,7 +81,7 @@ sto-scraper-v2/
 │       ├── scraper-sto.ts            # s.to settings (URLs, selectors)
 │       └── scraper-aniworld.ts       # aniworld.to settings (URLs, selectors)
 ├── data/                             # Viewer + Scraped JSON files (gitignored)
-│   └── index.html                    # Standalone viewer (Vue 3 + Vuetify 3)
+│   └── index.html                    # Standalone viewer (plain HTML/CSS/JS)
 ├── package.json
 ├── tsconfig.json
 ├── .env.example
@@ -135,14 +137,19 @@ Both scrapers:
 
 The `index.html` is a **completely standalone file**:
 
-- Uses CDN-hosted Vue 3 + Vuetify 3
-- Reads the `*_latest.json` files
+- No framework, icon font or CDN, so it loads quickly on mobile
+- Reads the `*_latest.json` files (the visible list first, the other one afterwards)
+- `npm run webviewer` serves the files compressed. If you host them elsewhere, enable gzip for JSON
 - Dark mode by default
 - Fully responsive design
 
 ---
 
 ## 🎨 Viewer Features
+
+### Search
+- Finds series titles and episode titles, in any word order and ignoring accents
+- Shows the number of matches for both lists
 
 ### Series Display
 - Episode tables with:
@@ -157,8 +164,7 @@ The `index.html` is a **completely standalone file**:
 
 ### Theme
 - Dark mode by default (easy on the eyes)
-- Toggle to light mode via sun/moon icon
-- Consistent Material Design 3 styling
+- Toggle to light mode via the button at the top right (remembered per device)
 
 ---
 
@@ -204,7 +210,7 @@ MIT License - See [LICENSE](LICENSE) for details.
 ## 🙏 Credits
 
 - Original project by **Kamiikaze**
-- Modernized with Vue 3, Vuetify 3, and TypeScript
+- Modernized with TypeScript
 - Built with ❤️ for tracking your anime/series history
 
 ---

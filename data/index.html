@@ -1,424 +1,461 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Watch History</title>
-
-    <!-- Vuetify 3 CSS -->
-    <link
-      href="https://cdn.jsdelivr.net/npm/vuetify@4.0.5/dist/vuetify.min.css"
-      rel="stylesheet"
-    />
-    <!-- Material Design Icons -->
-    <link
-      href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css"
-      rel="stylesheet"
-    />
+    <link rel="icon" href="data:," />
 
     <style>
+      :root {
+        color-scheme: dark;
+        --bg: #121212;
+        --surface: #1e1e1e;
+        --text: #ececec;
+        --muted: #a3a3a3;
+        --border: #353535;
+        --accent: #bb86fc;
+        --on-accent: #1b0b2e;
+        --mark: rgba(187, 134, 252, 0.35);
+      }
+      [data-theme="light"] {
+        color-scheme: light;
+        --bg: #f5f5f5;
+        --surface: #ffffff;
+        --text: #1c1c1c;
+        --muted: #616161;
+        --border: #d9d9d9;
+        --accent: #6200ee;
+        --on-accent: #ffffff;
+        --mark: rgba(98, 0, 238, 0.18);
+      }
+      * {
+        box-sizing: border-box;
+      }
       body {
         margin: 0;
-        padding: 0;
-        font-family: "Roboto", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.45 system-ui,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
       }
-
-      .search-bar-sticky {
+      .wrap {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding-inline: 12px;
+      }
+      header {
         position: sticky;
-        top: 48px;
-        z-index: 100;
-        /*noinspection CssUnresolvedCustomProperty*/
-        background: rgb(var(--v-theme-surface));
-        border-bottom: 1px solid
-          rgba(var(--v-border-color), var(--v-border-opacity));
+        top: 0;
+        z-index: 1;
+        padding: 10px 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
       }
-
-      .episode-list .v-row:nth-child(even) {
-        background-color: rgba(255, 255, 255, 0.025);
-      }
-      .episode-list .v-row:nth-child(odd) {
-        background-color: rgba(255, 255, 255, 0.01);
-      }
-
-      .episode-list .v-row {
-        transition: background-color 0.15s;
-      }
-
-      .episode-list .v-row:hover {
-        background-color: rgba(255, 255, 255, 0.05);
-      }
-
-      .stats-chip {
-        font-weight: 500;
-      }
-
-      .no-data-container {
-        min-height: 60vh;
+      .bar {
         display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      /* Panel title: truncate long titles, keep chips visible */
-      .panel-title-inner {
-        min-width: 0;
-        display: flex;
-        align-items: center;
         flex-wrap: wrap;
-        gap: 4px;
-        width: 100%;
-      }
-
-      .panel-title-text {
-        min-width: 0;
-        flex: 1 1 200px;
-        overflow: hidden;
-        text-wrap-style: balance;
-        line-height: 1.4;
-      }
-
-      .panel-title-chips {
-        flex-shrink: 0;
-        display: flex;
-        gap: 8px;
         align-items: center;
-        /* keep chips away from expansion arrow */
+        gap: 8px;
+      }
+      h1 {
+        flex: 1;
+        margin: 0;
+        font-size: 1.1rem;
+      }
+      h1 a {
         margin-left: 8px;
-        margin-right: 8px;
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 400;
+      }
+      button {
+        min-height: 40px;
+        padding: 0 14px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      input {
+        flex: 1 1 220px;
+        min-width: 0;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--bg);
+        color: inherit;
+        font: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      #stats {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      main {
+        padding-top: 12px;
+        padding-bottom: 32px;
+      }
+      details {
+        margin-bottom: 6px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+      /* Skip layout and paint for closed entries outside the viewport */
+      details:not([open]) {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 50px;
+      }
+      summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 48px;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      summary b {
+        min-width: 0;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+      summary span {
+        flex-shrink: 0;
+        color: var(--muted);
+        font-size: 0.8rem;
+        text-align: right;
+      }
+      .body {
+        padding: 0 12px 12px;
+        border-top: 1px solid var(--border);
+      }
+      .body button {
+        margin-top: 12px;
+      }
+      h2 {
+        margin: 16px 0 6px;
+        font-size: 1rem;
+      }
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      li {
+        display: grid;
+        grid-template-columns: 3rem 1fr auto;
+        gap: 0 8px;
+        padding: 7px 0;
+        border-top: 1px solid var(--border);
+        overflow-wrap: anywhere;
+      }
+      li :first-child,
+      time {
+        color: var(--muted);
+      }
+      time {
+        font-size: 0.85rem;
+      }
+      li.hit {
+        background: var(--mark);
+      }
+      .msg {
+        padding: 48px 0;
+        color: var(--muted);
+        text-align: center;
       }
       @media (max-width: 600px) {
-        .panel-title-chips {
-          display: none;
+        li {
+          grid-template-columns: 2.5rem 1fr;
+        }
+        time {
+          grid-column: 2;
         }
       }
     </style>
   </head>
 
   <body>
-    <div id="app">
-      <v-app>
-        <v-app-bar color="primary" density="compact">
-          <template v-slot:prepend>
-            <v-icon>mdi-movie-open</v-icon>
-          </template>
-
-          <v-app-bar-title>
+    <header>
+      <div class="wrap">
+        <div class="bar">
+          <h1>
             Watch History
-            <small>
-              |
-              <a
-                class="text-black"
-                href="https://github.com/Kamiikaze/sto-scraper"
-                >Kamiikaze/sto-scraper</a
-              ></small
-            >
-          </v-app-bar-title>
+            <a href="https://github.com/Kamiikaze/sto-scraper">GitHub</a>
+          </h1>
+          <button id="theme" type="button">☼</button>
+        </div>
+        <div class="bar" style="margin-top: 8px">
+          <button type="button" data-list="serie">Serien</button>
+          <button type="button" data-list="anime">Animes</button>
+          <input
+            id="search"
+            type="search"
+            placeholder="Serie oder Folge suchen…"
+            aria-label="Serie oder Folge suchen"
+            autocomplete="off"
+          />
+        </div>
+        <p id="stats" role="status"></p>
+      </div>
+    </header>
 
-          <template v-slot:append>
-            <v-btn icon @click="toggleTheme">
-              <v-icon
-                >{{ isDark ? 'mdi-white-balance-sunny' : 'mdi-weather-night'
-                }}</v-icon
-              >
-            </v-btn>
-          </template>
-        </v-app-bar>
-
-        <v-main>
-          <!-- Sticky Bar -->
-          <div class="search-bar-sticky">
-            <v-container>
-              <v-row align="center" no-gutters class="gap-2 py-1">
-                <!-- List Type Toggle -->
-                <v-col cols="auto" class="d-flex align-center mr-2">
-                  <v-btn-toggle
-                    v-model="listType"
-                    color="primary"
-                    density="comfortable"
-                    mandatory
-                    border
-                  >
-                    <v-btn value="serie">Serien</v-btn>
-                    <v-btn value="anime">Animes</v-btn>
-                  </v-btn-toggle>
-                </v-col>
-
-                <!-- Search Field -->
-                <v-col class="d-flex align-center">
-                  <v-text-field
-                    v-model="searchQuery"
-                    prepend-inner-icon="mdi-magnify"
-                    placeholder="Titel suchen…"
-                    density="compact"
-                    variant="outlined"
-                    hide-details
-                    clearable
-                    class="w-100"
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-
-              <v-row
-                class="d-flex justify-center align-center mt-3 ga-2"
-                v-if="filteredSeries.length > 0"
-              >
-                <!-- Stats Chips (hidden below lg) -->
-                <v-col cols="auto">
-                  <v-chip class="stats-chip" color="secondary" variant="flat">
-                    <v-icon start>mdi-web</v-icon>
-                    {{ currentData.site || 'Unknown' }}
-                  </v-chip>
-                </v-col>
-                <v-col cols="auto">
-                  <v-chip class="stats-chip" color="primary" variant="flat">
-                    <v-icon start>mdi-television-classic</v-icon>
-                    {{ currentData.totalMovies }} Shows
-                  </v-chip>
-                </v-col>
-                <v-col cols="auto">
-                  <v-chip class="stats-chip" color="warning" variant="flat">
-                    <v-icon start>mdi-television-classic</v-icon>
-                    {{ currentData.totalEpisodesCount }} Episoden
-                  </v-chip>
-                </v-col>
-                <v-col cols="auto">
-                  <v-chip
-                    class="stats-chip"
-                    color="info"
-                    variant="flat"
-                    v-if="currentData.scrapedAt"
-                  >
-                    <v-icon start>mdi-clock</v-icon>
-                    {{ formatDate(currentData.scrapedAt) }}
-                  </v-chip>
-                </v-col>
-              </v-row>
-            </v-container>
-          </div>
-
-          <!-- Content Area -->
-          <v-container class="py-6">
-            <!-- No data state -->
-            <div
-              v-if="!loading && filteredSeries.length === 0"
-              class="no-data-container"
-            >
-              <v-card class="text-center pa-8" elevation="2" max-width="500">
-                <v-icon size="80" color="primary" class="mb-4"
-                  >mdi-alert-circle</v-icon
-                >
-                <h2 class="text-h5 mb-4">
-                  {{ searchQuery ? 'Keine Treffer' : 'Keine Daten gefunden' }}
-                </h2>
-                <p class="text-body-1 mb-4" v-if="!searchQuery">
-                  Überprüfe, ob im <code>./data</code> Ordner eine
-                  <code>{seite}_latest.json</code> Datei vorhanden ist.
-                </p>
-                <p class="text-body-1 mb-4" v-else>
-                  Kein Titel enthält „{{ searchQuery }}".
-                </p>
-              </v-card>
-            </div>
-
-            <!-- Series List -->
-            <v-expansion-panels v-if="!loading && filteredSeries.length > 0">
-              <v-expansion-panel
-                v-for="series in filteredSeries"
-                :key="series.title"
-                elevation="3"
-              >
-                <v-expansion-panel-title>
-                  <div class="panel-title-inner">
-                    <v-icon class="mr-1 flex-shrink-0" color="primary"
-                      >mdi-movie-roll</v-icon
-                    >
-                    <span class="panel-title-text text-h6"
-                      >{{ series.title }}</span
-                    >
-                    <div class="panel-title-chips">
-                      <v-chip size="small" color="primary" variant="outlined">
-                        {{ series.seasonCount }} Staffel{{ series.seasonCount
-                        !== 1 ? 'n' : '' }}
-                      </v-chip>
-                      <v-chip size="small" color="secondary" variant="outlined">
-                        {{ series.totalEpisodesCount }} Episode{{
-                        series.totalEpisodesCount !== 1 ? 'n' : '' }}
-                      </v-chip>
-                    </div>
-                  </div>
-                </v-expansion-panel-title>
-
-                <v-expansion-panel-text>
-                  <v-divider class="mb-4"></v-divider>
-                  <div
-                    class="episode-list mb-6"
-                    v-for="season in series.seasons"
-                    :key="season.num"
-                  >
-                    <h2 class="mb-2">
-                      {{ season.num === 0 ? "Film / Specials" : `Staffel
-                      ${season.num}` }}
-                    </h2>
-                    <v-row
-                      class="mt-0 py-2 px-2"
-                      v-for="episode in season.episodes"
-                      :key="episode.num"
-                    >
-                      <v-col cols="2" sm="1">{{ episode.num }}</v-col>
-                      <v-col cols="10" sm="8">{{ episode.title }}</v-col>
-                      <v-col cols="3" class="d-none d-sm-flex justify-end"
-                        >{{ episode.seenAt }}</v-col
-                      >
-                    </v-row>
-                  </div>
-                </v-expansion-panel-text>
-              </v-expansion-panel>
-            </v-expansion-panels>
-
-            <!-- Loading -->
-            <div v-if="loading" class="d-flex justify-center align-center">
-              <v-progress-circular
-                indeterminate
-                color="primary"
-              ></v-progress-circular>
-              <span class="ml-4">Daten werden geladen...</span>
-            </div>
-          </v-container>
-        </v-main>
-      </v-app>
-    </div>
-
-    <!-- Vue 3 -->
-    <script src="https://cdn.jsdelivr.net/npm/vue@3.5.32/dist/vue.global.js"></script>
-    <!-- Vuetify 3 -->
-    <script src="https://cdn.jsdelivr.net/npm/vuetify@4.0.5/dist/vuetify.min.js"></script>
+    <main class="wrap" id="list"></main>
 
     <script>
-      const { createApp } = Vue;
-      const { createVuetify } = Vuetify;
-
-      const vuetify = createVuetify({
-        theme: {
-          defaultTheme: "dark",
-          themes: {
-            dark: {
-              colors: {
-                primary: "#BB86FC",
-                secondary: "#03DAC6",
-                accent: "#CF6679",
-                error: "#CF6679",
-                info: "#2196F3",
-                success: "#4CAF50",
-                warning: "#FB8C00",
-              },
-            },
-            light: {
-              colors: {
-                primary: "#6200EE",
-                secondary: "#03DAC6",
-                accent: "#018786",
-                error: "#B00020",
-                info: "#2196F3",
-                success: "#4CAF50",
-                warning: "#FB8C00",
-              },
-            },
-          },
-        },
+      const LISTS = {
+        serie: { label: "Serien", url: "./s.to_latest.json" },
+        anime: { label: "Animes", url: "./aniworld.to_latest.json" },
+      };
+      const $ = (id) => document.getElementById(id);
+      const tabs = [...document.querySelectorAll("[data-list]")];
+      const dateFormat = new Intl.DateTimeFormat("de-DE", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
       });
 
-      createApp({
-        data() {
-          return {
-            animeList: null,
-            serieList: null,
-            processedAnimeList: [],
-            processedSerieList: [],
-            listType: "serie",
-            searchQuery: "",
-            isDark: true,
-            loading: true,
-          };
-        },
-        computed: {
-          currentData() {
-            return this.listType === "serie"
-              ? this.serieList || {}
-              : this.animeList || {};
-          },
-          filteredSeries() {
-            const list =
-              this.listType === "serie"
-                ? this.processedSerieList
-                : this.processedAnimeList;
-            if (!this.searchQuery?.trim()) return list;
-            const q = this.searchQuery.toLowerCase();
-            return list.filter((s) => s.title.toLowerCase().includes(q));
-          },
-        },
-        methods: {
-          async fetchData(url) {
-            try {
-              const response = await fetch(url);
-              if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-              }
-              return await response.json();
-            } catch (error) {
-              console.error("Error fetching data:", error);
-              return null;
-            }
-          },
-          formatDate(dateString) {
-            return new Date(dateString).toLocaleString("de-DE", {
-              year: "numeric",
-              month: "2-digit",
-              day: "2-digit",
-              hour: "2-digit",
-              minute: "2-digit",
-            });
-          },
-          processData(raw) {
-            if (!raw?.movieTitles) return [];
-            return Object.entries(raw.movieTitles).map(([title, data]) => ({
-              title,
-              seasonCount: data.seasonCount,
-              totalEpisodesCount: data.totalEpisodesCount,
-              seasons: Object.entries(data.seasons).map(([sNum, season]) => ({
-                num: parseInt(sNum),
-                episodes: Object.entries(season.episodes).map(
-                  ([epNum, ep]) => ({
-                    num: epNum,
-                    title: ep.title,
-                    seenAt: this.formatDate(ep.seenAt),
-                  }),
-                ),
-              })),
-            }));
-          },
-          toggleTheme() {
-            this.isDark = !this.isDark;
-            this.$vuetify.theme.global.name = this.isDark ? "dark" : "light";
-          },
-        },
-        async mounted() {
-          this.loading = true;
+      let active = store("list") === "anime" ? "anime" : "serie";
 
-          const [anime, serie] = await Promise.all([
-            this.fetchData("./aniworld.to_latest.json"),
-            this.fetchData("./s.to_latest.json"),
-          ]);
+      // localStorage can be blocked; the viewer works without it.
+      function store(key, value) {
+        try {
+          if (value === undefined) return localStorage.getItem(key);
+          localStorage.setItem(key, value);
+        } catch {
+          return null;
+        }
+      }
 
-          this.animeList = anime;
-          this.serieList = serie;
-          this.processedAnimeList = this.processData(anime);
-          this.processedSerieList = this.processData(serie);
+      function el(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+      }
 
-          this.loading = false;
-        },
-      })
-        .use(vuetify)
-        .mount("#app");
+      // Lowercase and strip accents, so "pokemon" finds "Pokémon".
+      function fold(text) {
+        return text
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      }
+
+      function formatDate(value) {
+        const date = new Date(value);
+        return isNaN(date) ? "" : dateFormat.format(date);
+      }
+
+      function plural(count, one, many) {
+        return `${count} ${count === 1 ? one : many}`;
+      }
+
+      function toShows(raw) {
+        return Object.entries(raw.movieTitles).map(([title, data]) => {
+          let count = 0;
+          const seasons = Object.entries(data.seasons).map(([num, season]) => ({
+            // s.to uses season 0 for movies, aniworld.to uses "Movie"
+            name: Number(num) > 0 ? `Staffel ${num}` : "Film / Specials",
+            episodes: Object.entries(season.episodes).map(([epNum, ep]) => {
+              count++;
+              const epTitle = ep.title || "";
+              return {
+                num: epNum,
+                title: epTitle,
+                key: fold(epTitle),
+                seenAt: ep.seenAt,
+              };
+            }),
+          }));
+          return { title, key: fold(title), seasons, count };
+        });
+      }
+
+      async function load(name) {
+        const list = LISTS[name];
+        try {
+          const response = await fetch(list.url);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const raw = await response.json();
+          list.shows = toShows(raw);
+          list.info = raw;
+        } catch (error) {
+          console.error(`Could not load ${list.url}:`, error);
+          list.error = true;
+        }
+        // Re-rendering the visible list would close entries already opened.
+        render(name === active);
+      }
+
+      // Shows matching by title come first, then shows with matching episodes.
+      function search(shows, words) {
+        if (!words.length) return shows.map((show) => ({ show }));
+        const matches = (key) => words.every((word) => key.includes(word));
+        const byTitle = [];
+        const byEpisode = [];
+        for (const show of shows) {
+          if (matches(show.key)) {
+            byTitle.push({ show });
+            continue;
+          }
+          const hits = new Set();
+          for (const season of show.seasons)
+            for (const ep of season.episodes) if (matches(ep.key)) hits.add(ep);
+          if (hits.size) byEpisode.push({ show, hits });
+        }
+        return byTitle.concat(byEpisode);
+      }
+
+      function fillBody(body, { show, hits }, onlyHits) {
+        body.replaceChildren();
+        for (const season of show.seasons) {
+          const episodes = onlyHits
+            ? season.episodes.filter((ep) => hits.has(ep))
+            : season.episodes;
+          if (!episodes.length) continue;
+          const ol = el("ol");
+          for (const ep of episodes) {
+            const li = el("li", undefined, !onlyHits && hits?.has(ep) ? "hit" : "");
+            li.append(
+              el("span", ep.num),
+              el("span", ep.title || "Ohne Titel"),
+              el("time", formatDate(ep.seenAt)),
+            );
+            ol.append(li);
+          }
+          body.append(el("h2", season.name), ol);
+        }
+        if (onlyHits) {
+          const all = el("button", "Alle Folgen anzeigen");
+          all.type = "button";
+          all.onclick = () => fillBody(body, { show, hits }, false);
+          body.append(all);
+        }
+      }
+
+      function showRow(result) {
+        const { show, hits } = result;
+        const details = el("details");
+        const summary = el("summary");
+        summary.append(
+          el("b", show.title),
+          el(
+            "span",
+            hits
+              ? plural(hits.size, "Treffer", "Treffer")
+              : `${plural(show.seasons.length, "Staffel", "Staffeln")} · ${plural(show.count, "Folge", "Folgen")}`,
+          ),
+        );
+        details.append(summary);
+        // Episodes are only built when the entry is opened.
+        details.addEventListener(
+          "toggle",
+          () => {
+            const body = el("div", undefined, "body");
+            fillBody(body, result, Boolean(hits));
+            details.append(body);
+          },
+          { once: true },
+        );
+        return details;
+      }
+
+      function render(updateList = true) {
+        const words = fold($("search").value).split(/\s+/).filter(Boolean);
+        let results = [];
+
+        for (const tab of tabs) {
+          const list = LISTS[tab.dataset.list];
+          const isActive = tab.dataset.list === active;
+          const found =
+            list.shows && (isActive || words.length)
+              ? search(list.shows, words)
+              : null;
+          tab.setAttribute("aria-pressed", isActive);
+          tab.textContent =
+            list.label + (found && words.length ? ` (${found.length})` : "");
+          if (isActive && found) results = found;
+        }
+        if (!updateList) return;
+
+        const { shows, info, error, url } = LISTS[active];
+        $("stats").textContent = info
+          ? [
+              info.site,
+              plural(shows.length, "Serie", "Serien"),
+              plural(
+                shows.reduce((sum, show) => sum + show.count, 0),
+                "Folge",
+                "Folgen",
+              ),
+              `Stand ${formatDate(info.scrapedAt)}`,
+            ].join(" · ")
+          : "";
+
+        if (results.length) {
+          $("list").replaceChildren(...results.map(showRow));
+          return;
+        }
+        let message = "Daten werden geladen…";
+        if (error)
+          message = `${url} konnte nicht geladen werden. Liegt die Datei im Ordner „data“?`;
+        else if (shows)
+          message = words.length
+            ? `Keine Treffer für „${$("search").value.trim()}“.`
+            : "Keine Einträge vorhanden.";
+        $("list").replaceChildren(el("p", message, "msg"));
+      }
+
+      function setTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        $("theme").textContent = theme === "dark" ? "☼ Hell" : "☾ Dunkel";
+        store("theme", theme);
+      }
+
+      let timer;
+      $("search").addEventListener("input", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          render();
+          scrollTo(0, 0);
+        }, 120);
+      });
+      $("theme").onclick = () =>
+        setTheme(
+          document.documentElement.dataset.theme === "dark" ? "light" : "dark",
+        );
+      for (const tab of tabs)
+        tab.onclick = () => {
+          active = tab.dataset.list;
+          store("list", active);
+          render();
+          scrollTo(0, 0);
+        };
+
+      setTheme(store("theme") === "light" ? "light" : "dark");
+      render();
+      // Load the visible list first, the other one afterwards.
+      load(active).then(() => load(active === "serie" ? "anime" : "serie"));
     </script>
   </body>
 </html>
