@@ -142,6 +142,15 @@
         font-size: 0.8rem;
         text-align: right;
       }
+      summary strong,
+      summary small {
+        display: block;
+        font-size: inherit;
+      }
+      summary strong {
+        color: var(--text);
+        font-weight: 500;
+      }
       .body {
         padding: 0 12px 12px;
         border-top: 1px solid var(--border);
@@ -266,6 +275,22 @@
         return isNaN(date) ? "" : dateFormat.format(date);
       }
 
+      const MONTHS = "Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez".split(" ");
+
+      function formatMonth(value) {
+        const date = new Date(value);
+        const year = String(date.getFullYear()).slice(-2);
+        return `${MONTHS[date.getMonth()]} ${year}`;
+      }
+
+      // "Sep 26 – Okt 26", or only "Okt 26" if both are in the same month
+      function formatRange(first, last) {
+        if (!last) return "";
+        const from = formatMonth(first);
+        const to = formatMonth(last);
+        return from === to ? to : `${from} – ${to}`;
+      }
+
       function plural(count, one, many) {
         return `${count} ${count === 1 ? one : many}`;
       }
@@ -273,11 +298,18 @@
       function toShows(raw) {
         return Object.entries(raw.movieTitles).map(([title, data]) => {
           let count = 0;
+          let first = "";
+          let last = "";
           const seasons = Object.entries(data.seasons).map(([num, season]) => ({
             // s.to uses season 0 for movies, aniworld.to uses "Movie"
             name: Number(num) > 0 ? `Staffel ${num}` : "Film / Specials",
             episodes: Object.entries(season.episodes).map(([epNum, ep]) => {
               count++;
+              // ISO dates sort correctly as text
+              if (ep.seenAt) {
+                if (!first || ep.seenAt < first) first = ep.seenAt;
+                if (ep.seenAt > last) last = ep.seenAt;
+              }
               const epTitle = ep.title || "";
               return {
                 num: epNum,
@@ -287,7 +319,13 @@
               };
             }),
           }));
-          return { title, key: fold(title), seasons, count };
+          return {
+            title,
+            key: fold(title),
+            seasons,
+            count,
+            seen: formatRange(first, last),
+          };
         });
       }
 
@@ -357,15 +395,17 @@
         const { show, hits } = result;
         const details = el("details");
         const summary = el("summary");
-        summary.append(
-          el("b", show.title),
+        const meta = el("span");
+        meta.append(
+          el("strong", show.seen),
           el(
-            "span",
+            "small",
             hits
               ? plural(hits.size, "Treffer", "Treffer")
               : `${plural(show.seasons.length, "Staffel", "Staffeln")} · ${plural(show.count, "Folge", "Folgen")}`,
           ),
         );
+        summary.append(el("b", show.title), meta);
         details.append(summary);
         // Episodes are only built when the entry is opened.
         details.addEventListener(
