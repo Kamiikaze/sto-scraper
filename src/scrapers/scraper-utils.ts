@@ -142,7 +142,7 @@ export class ScraperUtils {
     data.totalMovies = Object.keys(movieTitles).length;
     data.totalEpisodesCount = this.getGlobalEpisodeCount(data);
 
-    const json = JSON.stringify(data, null, 2);
+    const json = JSON.stringify(data);
 
     await Promise.all([
       fs.promises.writeFile(versionedPath, json),
