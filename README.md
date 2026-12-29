@@ -4,7 +4,7 @@ A modernized web scraper for **s.to** and **aniworld.to** that extracts your vie
 
 ## ✨ What's New in v2
 
-- **🔄 Split Scrapers**: Separate scrapers for s.to and aniworld.to (different layouts)
+- **🔄 Split Scrapers**: Separate commands and settings for s.to and aniworld.to
 - **📱 Standalone Viewer**: Self-contained HTML file with Vue 3 + Vuetify 3
 - **🌙 Dark Mode**: Beautiful dark theme by default (toggleable)
 - **📊 Better Data**: Metadata included (scrape date, site, stats)
@@ -75,8 +75,9 @@ sto-scraper-v2/
 │   ├── types.ts                      # Shared TypeScript types
 │   └── scrapers/
 │       ├── scraper-utils.ts          # Shared scraping utilities
-│       ├── scraper-sto.ts            # s.to scraper
-│       └── scraper-aniworld.ts       # aniworld.to scraper
+│       ├── scraper-history.ts        # Watch history scraper used by both sites
+│       ├── scraper-sto.ts            # s.to settings (URLs, selectors)
+│       └── scraper-aniworld.ts       # aniworld.to settings (URLs, selectors)
 ├── data/                             # Viewer + Scraped JSON files (gitignored)
 │   └── index.html                    # Standalone viewer (Vue 3 + Vuetify 3)
 ├── package.json
@@ -91,7 +92,7 @@ sto-scraper-v2/
 
 ### Scrapers
 
-Each site has its own scraper class:
+Both sites use the same scraper (`scraper-history.ts`) with their own settings:
 
 - **`scraper-sto.ts`**
 - **`scraper-aniworld.ts`**
@@ -100,7 +101,7 @@ Both scrapers:
 1. Log in with your credentials
 2. Navigate through all history pages
 3. Extract series, seasons, episodes, and watch times
-4. Save structured JSON to `data/`
+4. Save structured JSON to `data/` (nothing is saved if a page can't be read)
 
 ### Data Format
 
